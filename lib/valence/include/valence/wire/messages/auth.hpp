@@ -24,7 +24,7 @@
 // signature material, identical client handling, and identical meaning to a
 // `welcome_sig` that arrived inline in WELCOME; the ONLY difference is WHEN.
 // See the frame_types note in registry.yaml for the latency reasoning that
-// makes deferral the S3's path and inline the fast-signer's path.
+// makes deferral the slow signer's path and inline the fast signer's path.
 //
 // -- WHY ONE FILE ------------------------------------------------------------
 // Both are the same envelope in opposite directions, and RFC-028.5 makes

@@ -1,7 +1,7 @@
 // valence-core — SHA-256 (FIPS 180-4), used ONLY to derive `catalog_etag`
 // (SPEC §8.3: first 8 bytes of SHA-256 over the deterministic catalog
 // encoding). Zero-dependency by design: no mbedtls, no platform crypto API —
-// this file is IDENTICAL C++ on the host (native tests) and on the ESP32-S3,
+// this file is IDENTICAL C++ on the host (native tests) and on every firmware target,
 // so the etag a desktop tool computes and the etag the firmware computes for
 // the same catalog bytes are byte-for-byte the same value.
 //
