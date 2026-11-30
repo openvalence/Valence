@@ -564,7 +564,7 @@ own Status line as of that date; the entry wins on any disagreement.*
 | [122](#rfc-122) | Roles on an EVENT body schema bind within their own entry | Landed | closed |
 | [123](#rfc-123) | Motion-input roles bind within their c2h STREAM entry | Landed | closed |
 | [124](#rfc-124) | Field labels: an optional label annotation names a field for display, desc stays its explanation | Draft | open |
-| [125](#rfc-125) | Steps per mm: a registry role for the hub's drive-train scale, and the speed cap it sets | Landed | open |
+| [125](#rfc-125) | Steps per mm: a registry role for the hub's drive-train scale, and the speed cap it sets | Landed | closed |
 
 
 <a id="rfc-001"></a>
