@@ -1229,6 +1229,8 @@ export const FIELD_ROLE = {
   pattern_sensation: 'pattern.sensation',  // pattern generator character knob; what it changes depends on the selected pattern
   command_position: 'command.position',  // RFC-032: INTENT field carrying a commanded ABSOLUTE target position in the channel's own unit. A
   axis_flipped: 'axis.flipped',  // RFC-088 (§9.6): a stored, writable bool (or two-option select) setting: the rail's direction fli
+  axis_steps_per_mm: 'axis.steps_per_mm',  // RFC-125 (§9.6): a stored, writable f32 setting: the motor command pulses the hub's emitter count
+  axis_max_speed: 'axis.max_speed',  // RFC-125 (§9.6): read-only f32, mm/s (unit_ids 1 mm_s): the axis's top speed at the current axis.
   input_target: 'input.target',  // RFC-071: the commanded position of a motion-input sample or segment, in the field's own unit and
   input_velocity: 'input.velocity',  // RFC-071: a samples-kind point's instantaneous velocity hint. Optional; a client that does not un
   input_duration: 'input.duration',  // RFC-071: a segments-kind sample's commanded time extent

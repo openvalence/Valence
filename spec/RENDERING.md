@@ -424,6 +424,15 @@ The *host* is the conformant client; a *substituted widget* is any rendering com
 5. **Failure is a fallback (MUST).** If a substituted widget fails (throws, fails to mount, or stops rendering), the host unmounts it and renders the replaced pattern or archetype itself. In-flight intents keep their lifecycle state, as across a class switch (§12.1).
 6. **Conformance claim.** A host that enforces items 1 to 5 structurally keeps its conformance claim with any set of substituted widgets loaded. A host that cannot enforce them for some component (for example, one given unrestricted page access) MUST NOT claim conformance while that component is loaded.
 
+### 10.3 The drive-train scale: `axis.steps_per_mm` *(normative, RFC-125)*
+
+`axis.steps_per_mm` (registry `field_roles`, SPEC §9.6) is the stored scale a pulse-driven hub converts mm to motor pulses with; a change unhomes the machine. `axis.max_speed` is the axis's top speed at the current scale.
+
+1. **Rendering.** The field renders by the §8.2 table; fallback stays mandatory (§14). A client SHOULD show the value to its `step` precision: the reference's 208.608 needs three decimals, more than §6's 0 to 2.
+2. **Confirm (MUST).** A write that changes an `axis.steps_per_mm` field is confirm-gated on every class with the §8.3 primitive, as the Flip toggle is (§8.4 `axis`), and the confirm states that the machine unhomes and needs a home cycle. It is bound by role, not by the `destructive` flag: homing restores what the change loses, so the flag's definition (SPEC §8.8) does not fit, and a role binding means no hub can forget it.
+3. **Helpers (MAY).** Beside the field a client MAY offer two calculators. *From parts:* scale = the motor's pulses per revolution / the carriage travel per revolution in mm (a belt: pulley teeth x belt pitch in mm; a screw: its lead in mm). *Measure and correct:* new = current x commanded distance / measured distance, where current is the field's live value when the move ran and the move ran at that scale. Helper inputs are client-local and never go on the wire. The client shows the computed value and its inputs, and writes it only after the operator confirms that value (item 2's confirm covers it). A computed value outside the field's `min`/`max` is shown as out of range, never clamped silently.
+4. **Speed warning (MAY).** Beside a helper, a client MAY warn when the computed scale would cap speed, using only the hub's published `axis.max_speed`, never a client-side constant: the estimate is `axis.max_speed` x current / computed, compared with the highest stored speed ceiling the client shows, and the warning names the estimated top speed and the remedy (lower the motor's pulses per revolution, then set the new scale; SPEC §9.6). The estimate is conservative when the hub's own fixed top speed, not its emitter, binds today; after the write the hub's published value is the truth. With no `axis.max_speed` published there is no warning (§8.1, ground truth only).
+
 ---
 
 ## 11. Page composition rules *(normative)*
