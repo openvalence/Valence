@@ -377,7 +377,7 @@ Proven compositions extracted from the reference client. Each recipe names its a
 | `pattern-panel` | **MUST** (handheld/full; glance: reachable) | run/stop with live state + pattern `select` (exclusive-choice group) + knob sliders for whichever optional roles exist (§2.2) + `source.background_run` toggle co-located with the run/stop control (§10.1) | `content` (or `primary` on a generator-only device) | | The standard-generator surface. |
 | `generator-advanced` | **MUST** (handheld/full; glance: reachable) | master controls (the `advgen.*` roles, run/stop `advgen.running`, RFC-081/RFC-093) + whatever modulators target those controls (§2.2, RFC-066) + preset save/recall via `action.store` (§7) + `source.background_run` toggle co-located with the master run/stop control (§10.1) | `content` (or `primary` on an advanced-generator-only device) | | The fray-d surface. |
 | `transport` | no | play/pause/seek/queue cluster | `content` | | For hubs that play content (§2.2 `playback` category). |
-| `wizard` | no | stepped ceremony flow (pairing, calibration, provisioning) | `overlay` | | Glance projects it as sequential menu screens. |
+| `wizard` | no | stepped ceremony flow (pairing, calibration, provisioning) | `overlay` | | Glance projects it as sequential menu screens. A provisioning wizard in config mode SHOULD also subscribe to the catalog's `log` (SPEC §13.4.1, RFC-126) and show its newest Warn-or-above line beside a latched safety state. |
 
 How a developer *builds* each one — visuals, arrangement within its region, style — is entirely theirs; the bindings, interactions, and states are not.
 
