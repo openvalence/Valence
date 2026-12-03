@@ -566,7 +566,7 @@ own Status line as of that date; the entry wins on any disagreement.*
 | [124](#rfc-124) | Field labels: an optional label annotation names a field for display, desc stays its explanation | Draft | open |
 | [125](#rfc-125) | Steps per mm: a registry role for the hub's drive-train scale, and the speed cap it sets | Landed | closed |
 | [126](#rfc-126) | Config mode serves the log channel: the provisioning catalog gains 0x0008, iff the full catalog declares it | Landed | closed |
-| [127](#rfc-127) | Unhomed admits only the home verb, and an unhomed boot sets home_required | Draft | in_progress |
+| [127](#rfc-127) | Unhomed admits only the home verb, and an unhomed boot sets home_required | Accepted | in_progress |
 
 
 <a id="rfc-001"></a>
@@ -13497,7 +13497,7 @@ say exactly which, future-us will want the receipts.*
 <a id="rfc-127"></a>
 ## RFC-127 -- Unhomed admits only the home verb, and an unhomed boot sets home_required
 
-- **Status:** DRAFT (2026-12-03). Molecule rfc-mol-dt3 (rfc-lifecycle). Implemented ahead of ratification as the guardrail (operator rule: code as if the RFC exists): Nucleus val-6kgp, branch fix/unhomed-home-only; Phosphor, the jog controls grayed while unhomed. Awaiting the operator's ruling on the Open questions.
+- **Status:** ACCEPTED (2026-12-03). Operator ruling 2026-12-03, verbatim: "Yes, adopt it", with the recommended defaults on Open questions 1 to 4 (override refused unhomed and dropped after an unhome once power is back; every boot sets home_required; under PAUSE the jog refusal stays INTERLOCK; force_home named generically as an application's asserted-home verb) and on the Neutrino --homed dev flag (kept). Molecule rfc-mol-dt3 (rfc-lifecycle). Implemented ahead of ratification: Nucleus val-6kgp branch fix/unhomed-home-only e4c62fa; Phosphor lp/6kgp 8f71e0c.
 - **Origin.** Operator ruling 2026-12-03 on Nucleus val-6kgp: "HOME ONLY. An unhomed machine admits only the home verb (and force_home, which motor-off testing uses). Jog, override jog, RETURN and manual point moves are refused while unhomed. The sensorless sweep homes from anywhere, so push-to-home goes. Phosphor grays the jog controls with a 'home first' hint." Standing rule beside it: every image boots unhomed, with no fake or remembered homes. The bead itself was filed from the RFC-125 Canon Flag (operator ruling 2026-11-30, "Named setters"): the unhomed-boot gap in `home_required` is its own RFC.
 - **Problem.**
     1. **`home_required` misses the commonest unhomed state.** §11.1 (SPEC.md:1314) names its setters: an ESTOP on a hub declaring `estop_cuts_power`, and a change of `axis.steps_per_mm` (RFC-125). A hub that has not homed since power-up, or that lost motor power, sets neither, yet `resume` is refused "`NOT_HOMED` while the hub is unhomed (`home_required`)" (SPEC.md:1307), which treats the two as one. On a freshly booted hub the snapshot alone does not explain the `NOT_HOMED` refusal the bit exists to explain.
