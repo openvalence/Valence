@@ -565,7 +565,7 @@ own Status line as of that date; the entry wins on any disagreement.*
 | [123](#rfc-123) | Motion-input roles bind within their c2h STREAM entry | Landed | closed |
 | [124](#rfc-124) | Field labels: an optional label annotation names a field for display, desc stays its explanation | Draft | open |
 | [125](#rfc-125) | Steps per mm: a registry role for the hub's drive-train scale, and the speed cap it sets | Landed | closed |
-| [126](#rfc-126) | Config mode serves the log channel: the provisioning catalog gains 0x0008, iff the full catalog declares it | Accepted | open |
+| [126](#rfc-126) | Config mode serves the log channel: the provisioning catalog gains 0x0008, iff the full catalog declares it | Landed | closed |
 | [127](#rfc-127) | Unhomed admits only the home verb, and an unhomed boot sets home_required | Draft | in_progress |
 
 
@@ -13463,7 +13463,7 @@ say exactly which, future-us will want the receipts.*
 <a id="rfc-126"></a>
 ## RFC-126 -- Config mode serves the log channel: the provisioning catalog gains 0x0008, iff the full catalog declares it
 
-- **Status:** ACCEPTED (operator, 2026-12-03: "Yes, adopt it"), as drafted; the two open questions stand as proposed (client behavior a SHOULD in RENDERING only; replay depth unchanged). Consumer beads: Nucleus val-qunh (coded, fix/config-log), Phosphor ph- (below).
+- **Status:** LANDED 93ce817 (2026-12-03). ACCEPTED (operator, 2026-12-03: "Yes, adopt it"), as drafted; the two open questions stand as proposed (client behavior a SHOULD in RENDERING only; replay depth unchanged). Consumer beads: Nucleus val-qunh (coded on fix/config-log; valence.pin bump is the operator's), Phosphor ph-tkyo. Landed in SPEC §13.4.1 (member list, about 3.5 KB, the client SHOULD) and §8.1 (BLE figure about 800 B/s); RENDERING §10 `wizard` row; docs-site spec pages regenerated. Registry, vectors and codegen unchanged.
 - **Origin.** Nucleus val-qunh (2026-10-29, the barnacle field ESTOP, val-hjf7). A machine in config mode latched ESTOP. Phosphor showed the Halted state and nothing said why: §13.4.1's provisioning catalog has no `log` (0x0008), so SUBSCRIBE to it is UNKNOWN_CHANNEL, and the hub's `publishLog` returns before its replay ring when the catalog has no 0x0008. The hub's own log lines (the ESTOP cause among them) reached USB serial and the diagnostics archive only, never a configure client.
 - **Problem.**
   1. **A latched hub in config mode cannot say why.** The `safety` STATE (0x0003) carries the latch's state and mode bits, and `safety-events` (0x000E) carries the event, but the cause in words ("estop latched: operator pressed the E-stop", a fault line, a join failure) is a log line. §11 requires ESTOP, `pause` and the retained latch to work in config mode; a client that shows the latch with no reason fails the health-for-DIYers rule (every degradation tells the user in plain words with an action).
