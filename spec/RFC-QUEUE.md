@@ -565,6 +565,7 @@ own Status line as of that date; the entry wins on any disagreement.*
 | [123](#rfc-123) | Motion-input roles bind within their c2h STREAM entry | Landed | closed |
 | [124](#rfc-124) | Field labels: an optional label annotation names a field for display, desc stays its explanation | Draft | open |
 | [125](#rfc-125) | Steps per mm: a registry role for the hub's drive-train scale, and the speed cap it sets | Landed | closed |
+| [126](#rfc-126) | Config mode serves the log channel: the provisioning catalog gains 0x0008, iff the full catalog declares it | Draft | open |
 
 
 <a id="rfc-001"></a>
@@ -13455,5 +13456,39 @@ say exactly which, future-us will want the receipts.*
   5. Position telemetry while unhomed after a scale change: left to the hub (Proposal 2), or fixed (old counts read at the new scale, or the mm value kept and re-based)? Proposed: left to the hub; `home_required` already tells every client it is not a measurement, and no motion intent but the home verb is accepted unhomed. Owner: the operator's ruling; ruled 2026-11-30, accepted as proposed.
   6. The pending stored-rail draft (rfc-sgqs: home variants and a stored rail with its validity) lists "steps_per_mm changed" as an invalidation reason. This RFC does not depend on it; when it lands, a scale change also invalidates the stored rail. Owner: rfc-sgqs.
   7. `home_required` versus unhomed: SPEC uses both (Â§11.1 resume "NOT_HOMED while the hub is unhomed (`home_required`)"; the modes-bit text names only the ESTOP setter). This RFC sets both on a scale change; whether a hub unhomed at boot also sets `home_required` is out of scope. Owner: the operator. Ruled 2026-11-30: named setters; the boot gap is filed as rfc-ixag.
+
+---
+
+<a id="rfc-126"></a>
+## RFC-126 -- Config mode serves the log channel: the provisioning catalog gains 0x0008, iff the full catalog declares it
+
+- **Status:** DRAFT. Operator ruling 2026-12-03 on Nucleus val-qunh: the provisioning catalog gains the log channel. The text below is the agent's, for the operator's approval; Nucleus codes against it first (rfc-is-guardrail doctrine, branch fix/config-log).
+- **Origin.** Nucleus val-qunh (2026-10-29, the barnacle field ESTOP, val-hjf7). A machine in config mode latched ESTOP. Phosphor showed the Halted state and nothing said why: §13.4.1's provisioning catalog has no `log` (0x0008), so SUBSCRIBE to it is UNKNOWN_CHANNEL, and the hub's `publishLog` returns before its replay ring when the catalog has no 0x0008. The hub's own log lines (the ESTOP cause among them) reached USB serial and the diagnostics archive only, never a configure client.
+- **Problem.**
+  1. **A latched hub in config mode cannot say why.** The `safety` STATE (0x0003) carries the latch's state and mode bits, and `safety-events` (0x000E) carries the event, but the cause in words ("estop latched: operator pressed the E-stop", a fault line, a join failure) is a log line. §11 requires ESTOP, `pause` and the retained latch to work in config mode; a client that shows the latch with no reason fails the health-for-DIYers rule (every degradation tells the user in plain words with an action).
+  2. **§13.4.1 closes the list.** "In config mode the hub serves exactly: ... No other entry appears." A hub that adds 0x0008 today is non-conformant, so the fix cannot be a firmware-only change.
+  3. **Setup is where the log is most needed.** Config mode is the factory-fresh and moved-network path: a failed `wifi_join`, a lost radio module and a latch all happen with no WebSocket and no HTTP `/diag` reachable, since the hub runs no WebSocket listener there. USB serial and BLE are the only paths, and both are Valence sessions.
+- **Alternatives.** (1) Carry the cause on `safety-events` in words: the event body is a schema the registry owns and would need a new field and a text bound, and every other log line (join failures, radio faults) stays invisible. (2) Leave the catalog and ask users to read `/diag`: unreachable in config mode. (3) Serve a second, trimmed log entry only in config mode: breaks the byte-identical rule (Proposal 2) for one entry.
+- **Proposal.**
+  1. **`log` (0x0008) is a provisioning-catalog member iff the full catalog declares it.** Same rule as `networks` and its siblings: a hub with no log channel serves none, so the hub profile gains no new MUST for its full catalog. §13.4.1's list reads: `catalog` (0x0001), `safety` (0x0003), `safety-intents` (0x0005), `log` (0x0008, iff the full catalog declares it), `safety-events` (0x000E), `provisioning` (0x000F), and the rest as before.
+  2. **Byte-identical, unchanged.** The entry is the full catalog's entry with id 0x0008: the same declaration, `watch` access and `replay_depth` the full catalog gives it. Only membership, and so the etag (§8.3), differs from before. The hub's replay ring (§9.4's named exception) serves a client that subscribes after the fault, which is the case this RFC exists for.
+  3. **Entry order stays ascending by id** (§8.3): 0x0008 sits between `safety-intents` and `safety-events`.
+  4. **Proposed text at landing.**
+     - SPEC §13.4.1, "The provisioning catalog": "...`safety-intents` (0x0005), `log` (0x0008) iff the full catalog declares it, `safety-events` (0x000E), `provisioning` (0x000F), and, each iff the full catalog declares it, `networks` (0x0017) ... No other entry appears; ..." and the size sentence "a download of about 2.8 KB" becomes "a download of about 3.5 KB" (the reference's figure, measured below).
+     - SPEC §13.4.1 "Clients" and RENDERING §10 (the `wizard` pattern): a client in config mode SHOULD subscribe to `log` when the catalog declares it and SHOULD show the newest Warn-or-above line beside a latched safety state.
+     - The BLE informative figure in §8.1's sizing note ("about 640 B/s") is recomputed from the new size.
+- **Pros.** The cause of a config-mode ESTOP reaches the client in the words the log already carries, with replay for a late subscriber. No new frame, key or registry number: 0x0008 exists. One membership predicate on the hub; clients that never subscribe are unchanged.
+- **Cons.** The provisioning catalog grows by the log entry, and over BLE it is a longer first download (the bytes below, at the registry's 214 B per 192 B chunk). The config-mode hub now keeps and replays a log ring, the same ring it already keeps for its full catalog's clients.
+- **Cost.** Spec: the sentences in Proposal 4 (SPEC §13.4.1, §8.1 note, RENDERING §10). Registry: none. Nucleus (val-qunh): one line in `isProvisioningEntry()` and a test; the full catalog is unchanged, so its etag does not move. Phosphor: subscribe to `log` in a config-mode session and show the newest line beside a latched state.
+- **Wire impact.** No frame, CBOR key, channel id, layout, unit or NACK code. One catalog membership: the provisioning catalog (never the full catalog) gains the 0x0008 entry. Reference hub, measured 2026-12-03 (`test_valence_device` VD-PROV-CAT): 3,460 B, etag 91af17263bd1d716, to 3,542 B, etag 2445f0032ef46900 (82 B more, 2.4%). Wire order hex, Catalog32 encoding.
+- **Conformance impact.** Hub: a hub that declares 0x0008 in its full catalog MUST serve it in the provisioning catalog; a hub that does not, serves none. Client: SHOULD subscribe as in Proposal 4; MUST NOT require it.
+- **Migration.**
+  - **Valence (at landing, one commit):** SPEC §13.4.1, §8.1 note, RENDERING §10 text; regenerated docs-site spec page; the Status line; the queue export. No registry or vector change (K-01 and K-02 are the mini-catalog, untouched).
+  - **Nucleus (val-qunh):** coded on fix/config-log ahead of the RFC; `valence.pin` bumps on the operator's say once this lands.
+  - **Phosphor (consumer bead, ph-):** config-mode `log` subscription and the latch-reason line.
+  - **Neutrino** follows Nucleus (it compiles the same catalog builder).
+- **Open questions.**
+  1. Should the RFC require the client SHOULD in Proposal 4 or leave client behavior to RENDERING alone? Proposed: SHOULD in RENDERING only, since a client may be a bare setup tool. Owner: the operator's ruling.
+  2. Should the log's replay depth in config mode be smaller than the full catalog's 32 to shorten the BLE download? Proposed: no; the declaration is byte-identical and the depth does not change the entry's bytes. Owner: the operator's ruling.
 
 ---
