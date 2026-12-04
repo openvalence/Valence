@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -2799,12 +2799,12 @@ machine. Every other operation requires <code>control</code>.</p>
 <tr>
 <td><code>7</code></td>
 <td><code>override</code></td>
-<td>RFC-085 (was override_on; merges the former bypass): <abbr title="A safety condition that stays true in state until something explicitly clears it.">latch</abbr> the override mode, carrying <abbr title="Suspend the pattern generator at a safe phase and park position.">PAUSE</abbr>: the rail is handed to the operator, travel window and soft limits lifted, jog enabled, the paused position recorded (§11.1). Requires <code>control</code>. An essential binding of the axis archetype.</td>
+<td>RFC-085 (was override_on; merges the former bypass): <abbr title="A safety condition that stays true in state until something explicitly clears it.">latch</abbr> the override mode, carrying <abbr title="Suspend the pattern generator at a safe phase and park position.">PAUSE</abbr>: the rail is handed to the operator, travel window and soft limits lifted, jog enabled, the paused position recorded (§11.1). Refused NOT_HOMED while home_required, and dropped after an unhome once motor power is back (RFC-127). Requires <code>control</code>. An essential binding of the axis archetype.</td>
 </tr>
 <tr>
 <td><code>8</code></td>
 <td><code>return_op</code></td>
-<td>RFC-085, the <code>return</code> op (was override_off; <abbr title="The single machine-readable file that decides every number Valence puts on the wire.">registry</abbr> identifier <code>return_op</code> only because <code>return</code> is a C++ keyword in the generated header): a smooth move back to the paused position at jog speed and accel; on arrival override clears and the machine is in plain <abbr title="Suspend the pattern generator at a safe phase and park position.">PAUSE</abbr>. Requires <code>control</code>.</td>
+<td>RFC-085, the <code>return</code> op (was override_off; <abbr title="The single machine-readable file that decides every number Valence puts on the wire.">registry</abbr> identifier <code>return_op</code> only because <code>return</code> is a C++ keyword in the generated header): a smooth move back to the paused position at jog speed and accel; on arrival override clears and the machine is in plain <abbr title="Suspend the pattern generator at a safe phase and park position.">PAUSE</abbr>. Refused NOT_HOMED while home_required (RFC-127). Requires <code>control</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -2998,7 +2998,7 @@ same thing. These are two different events.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tooltips"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../assets/javascripts/mermaid.min.js"></script>
       

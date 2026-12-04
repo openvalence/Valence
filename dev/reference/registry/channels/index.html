@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -3019,7 +3019,7 @@ does not exist on that <abbr title="The single authoritative endpoint of one mac
 <td><code>0x0003</code></td>
 <td><code>safety</code></td>
 <td><code>STATE</code></td>
-<td><abbr title="A safety condition that stays true in state until something explicitly clears it.">latched</abbr> safety word (§11.1, RFC-085): bit0 <abbr title="Emergency stop, an immediate driver-level stop that latches and prohibits motion until explicitly cleared.">ESTOP</abbr>, bit3 <abbr title="Suspend the pattern generator at a safe phase and park position.">PAUSE</abbr>; bits 1/2 (<abbr title="A controlled stop, decelerate to zero at the configured rate and deactivate the source.">STOP</abbr>/<abbr title="Decelerate, then actively hold position, with the source suspended.">HOLD</abbr>) retired, zero on send. Then cause + owner + estop_seq; appended modes byte: bit0 override, bit1 home_required (set by <abbr title="Emergency stop, an immediate driver-level stop that latches and prohibits motion until explicitly cleared.">ESTOP</abbr> on an estop_cuts_power <abbr title="The single authoritative endpoint of one machine.">hub</abbr>, cleared by a completed home); modes bit1 was bypass_limits before RFC-085.</td>
+<td><abbr title="A safety condition that stays true in state until something explicitly clears it.">latched</abbr> safety word (§11.1, RFC-085): bit0 <abbr title="Emergency stop, an immediate driver-level stop that latches and prohibits motion until explicitly cleared.">ESTOP</abbr>, bit3 <abbr title="Suspend the pattern generator at a safe phase and park position.">PAUSE</abbr>; bits 1/2 (<abbr title="A controlled stop, decelerate to zero at the configured rate and deactivate the source.">STOP</abbr>/<abbr title="Decelerate, then actively hold position, with the source suspended.">HOLD</abbr>) retired, zero on send. Then cause + owner + estop_seq; appended modes byte: bit0 override, bit1 home_required (RFC-127: set whenever the <abbr title="The single authoritative endpoint of one machine.">hub</abbr> is unhomed, every boot included; cleared by a completed home or an application's asserted-home verb); modes bit1 was bypass_limits before RFC-085.</td>
 </tr>
 <tr>
 <td><code>0x0004</code></td>
@@ -3241,7 +3241,7 @@ does not exist on that <abbr title="The single authoritative endpoint of one mac
       <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.tabs.sticky", "navigation.sections", "navigation.top", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.highlight", "search.share", "content.code.copy", "content.tooltips"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../../assets/javascripts/mermaid.min.js"></script>
       
