@@ -2163,3 +2163,56 @@ TEST_CASE("M4B-49 (RFC-121): another binding claiming a parked cable session's i
     CHECK(w.roles == uint8_t(AccessLevel::watch));
     CHECK((offeredModes(w) & pairing_modes::cable) == 0);
 }
+
+TEST_CASE("M4B-50: a ledger loaded after the hub is built reaches the roster, full or not") {
+    ManualClock clock;
+    XorShift32 rng(4050);
+    PairingManager stored;
+    std::array<std::byte, limits::token_bytes> adminToken{};
+    for (uint8_t i = 1; i <= uint8_t(PairingManager::kMaxPaired); ++i) {
+        std::array<std::byte, limits::token_bytes> tok{};
+        REQUIRE(stored.grant(instanceOf(i), i == 1 ? AccessLevel::configure : AccessLevel::control,
+                             pairing_modes::knock_approve, rng, std::span<std::byte>(tok)));
+        if (i == 1) adminToken = tok;
+    }
+    std::array<std::byte, limits::trust_ledger_max_bytes> blob{};
+    const size_t n = stored.encodeLedger(std::span<std::byte>(blob));
+    REQUIRE(n > 0);
+
+    // An application's boot order: the hub exists first, its stored ledger second.
+    Catalog32 cat;
+    makeM4bCatalog(cat);
+    M4bDelegate del;
+    Hub hub(cat, clock, rng, del);
+    REQUIRE(hub.pairing().decodeLedger(std::span<const std::byte>(blob.data(), n)));
+
+    InProcessLink admin(clock, rng), dev(clock, rng);
+    REQUIRE(hub.attachTransport(admin.endpointA()));
+    REQUIRE(hub.attachTransport(dev.endpointA()));
+    REQUIRE(admin.endpointB().open());
+    REQUIRE(dev.endpointB().open());
+    writeHello(admin.endpointB(), 1, 0, allSubs(), {}, "admin", &adminToken);
+    auto replies = tickAndDrain(hub, clock, admin.endpointB());
+    const auto w = findWelcome(replies);
+    REQUIRE(w.has_value());
+    REQUIRE(w->roles == uint8_t(AccessLevel::configure));
+    writeCatalogReady(admin.endpointB(), std::span<const std::byte>(w->catalog_etag));
+    auto roster = latestState(tickAndDrain(hub, clock, admin.endpointB()), channels::paired_devices_roster);
+    if (!roster) roster = latestState(replies, channels::paired_devices_roster);
+    REQUIRE(roster.has_value());
+    CHECK((*roster)[2] == std::byte(PairingManager::kMaxPaired));
+
+    // A quiet hub publishes nothing more: the pump follows the ledger, not the tick.
+    CHECK_FALSE(latestState(tickAndDrain(hub, clock, admin.endpointB()), channels::paired_devices_roster).has_value());
+
+    // Full: an approval is BUSY until a revoke frees an entry, and the roster follows it.
+    connectSession(hub, clock, dev.endpointB(), 99, 0, {});
+    writeKnock(dev.endpointB(), 99);
+    tickAndDrain(hub, clock, dev.endpointB());
+    writeAdmin(admin.endpointB(), 5, session_admin_ops::pair_approve, instanceOf(99), std::nullopt, AccessLevel::control);
+    CHECK(countNacks(tickAndDrain(hub, clock, admin.endpointB()), NackCode::BUSY) == 1);
+    writeAdmin(admin.endpointB(), 6, session_admin_ops::revoke, instanceOf(5));
+    roster = latestState(tickAndDrain(hub, clock, admin.endpointB()), channels::paired_devices_roster);
+    REQUIRE(roster.has_value());
+    CHECK((*roster)[2] == std::byte(PairingManager::kMaxPaired - 1));
+}

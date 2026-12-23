@@ -3305,6 +3305,7 @@ inline void Hub::publishPairedRosterState() {
     putU8(s.subspan(2, 1), uint8_t(_pairing.entryCount()));
     putU8(s.subspan(3, 1), uint8_t(PairingManager::kMaxPaired));
     _retained.publish(channels::paired_devices_roster, std::span<const std::byte>(buf));
+    _rosterGeneration = _pairing.generation();
 }
 
 inline void Hub::pumpPairing(uint32_t nowMs) {
@@ -3329,6 +3330,9 @@ inline void Hub::pumpPairing(uint32_t nowMs) {
         _presenceWasOpen = true;
     }
     if (changed) publishPendingPairingState(nowMs);
+    // The application may change the ledger through pairing() itself (a stored
+    // ledger loaded at boot): the generation is the only sign of it here.
+    if (_pairing.generation() != _rosterGeneration) publishPairedRosterState();
 }
 
 inline Hub::Slot* Hub::findSlotBySession(uint32_t session_id) {

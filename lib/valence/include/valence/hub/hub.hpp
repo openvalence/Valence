@@ -1108,6 +1108,7 @@ private:
     // watch session that saw `window_opened` must always see its close, even
     // when nobody ever knocked.
     bool _presenceWasOpen = false;
+    uint16_t _rosterGeneration = 0;  // the ledger generation 0x000D last published
     // M4c: see setInlineSigning(). Default false — the safe answer for the part
     // this firmware actually runs on.
     bool _inlineSigning = false;
